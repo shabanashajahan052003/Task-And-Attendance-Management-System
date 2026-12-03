@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   useTaskFlow,
   type TaskStatus,
@@ -247,7 +247,7 @@ export default function TasksPage() {
       </section>
 
       {/* Task List */}
-      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
         <div className="flex flex-col gap-4 border-b border-[var(--border)] p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -351,37 +351,14 @@ export default function TasksPage() {
                       </div>
                     </div>
 
-                    <div className="flex w-full items-center gap-2.5 sm:w-auto">
-                      <select
-                        aria-label={`Change status for ${task.title}`}
-                        value={task.status}
-                        onChange={(event) =>
-                          changeTaskStatus(
-                            task.id,
-                            event.target.value as TaskStatus
-                          )
+                    <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:justify-start">
+                      <TaskStatusDropdown
+                        taskTitle={task.title}
+                        status={task.status}
+                        onChange={(nextStatus) =>
+                          changeTaskStatus(task.id, nextStatus)
                         }
-                        className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] sm:flex-initial ${style.selectBg}`}
-                      >
-                        <option
-                          value="Pending"
-                          className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                        >
-                          Pending
-                        </option>
-                        <option
-                          value="In Progress"
-                          className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                        >
-                          In Progress
-                        </option>
-                        <option
-                          value="Completed"
-                          className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                        >
-                          Completed
-                        </option>
-                      </select>
+                      />
 
                       <button
                         type="button"
@@ -399,6 +376,125 @@ export default function TasksPage() {
           )}
         </div>
       </section>
+    </div>
+  );
+}
+
+function TaskStatusDropdown({
+  taskTitle,
+  status,
+  onChange,
+}: {
+  taskTitle: string;
+  status: TaskStatus;
+  onChange: (status: TaskStatus) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const style = statusStyles[status];
+  const statuses: TaskStatus[] = ["Pending", "In Progress", "Completed"];
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        aria-label={`Change status for ${taskTitle}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] ${style.selectBg}`}
+      >
+        <span>{status}</span>
+        <svg
+          className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={`Status options for ${taskTitle}`}
+          className="absolute left-0 z-20 mt-1.5 w-36 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-lg sm:left-auto sm:right-0"
+        >
+          {statuses.map((option) => {
+            const optionStyle = statusStyles[option];
+            const isSelected = option === status;
+            return (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(option);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                  isSelected
+                    ? optionStyle.badge
+                    : "text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${optionStyle.dot}`} />
+                  {option}
+                </span>
+                {isSelected && (
+                  <svg
+                    className="h-3.5 w-3.5"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
