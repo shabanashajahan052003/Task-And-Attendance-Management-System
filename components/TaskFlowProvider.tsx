@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -25,9 +24,26 @@ export type AttendanceRecord = {
   status: AttendanceStatus;
 };
 
+export type UserProfile = {
+  name: string;
+  role: string;
+  department: string;
+  employeeId: string;
+  email: string;
+};
+
+const DEFAULT_PROFILE: UserProfile = {
+  name: "Alex Morgan",
+  role: "Operations Lead",
+  department: "Product & Delivery",
+  employeeId: "TF-1024",
+  email: "alex.morgan@taskflow.app",
+};
+
 type TaskFlowContextType = {
   tasks: Task[];
   attendance: AttendanceRecord[];
+  profile: UserProfile;
   isLoaded: boolean;
 
   addTask: (title: string) => void;
@@ -36,6 +52,8 @@ type TaskFlowContextType = {
 
   markAttendance: (date: string, status: AttendanceStatus) => void;
   removeAttendance: (id: number) => void;
+
+  updateProfile: (nextProfile: UserProfile) => void;
 };
 
 const TaskFlowContext = createContext<
@@ -63,6 +81,7 @@ export function TaskFlowProvider({
 }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -71,6 +90,7 @@ export function TaskFlowProvider({
       const savedAttendance = localStorage.getItem(
         "taskflow-attendance"
       );
+      const savedProfile = localStorage.getItem("taskflow-profile");
 
       if (savedTasks) {
         setTasks(withUniqueIds(JSON.parse(savedTasks) as Task[]));
@@ -80,6 +100,11 @@ export function TaskFlowProvider({
         setAttendance(
           withUniqueIds(JSON.parse(savedAttendance) as AttendanceRecord[])
         );
+      }
+
+      if (savedProfile) {
+        const parsed = JSON.parse(savedProfile) as Partial<UserProfile>;
+        setProfile({ ...DEFAULT_PROFILE, ...parsed });
       }
     } catch (error) {
       console.error("Unable to load TaskFlow data:", error);
@@ -105,6 +130,15 @@ export function TaskFlowProvider({
       );
     }
   }, [attendance, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem(
+        "taskflow-profile",
+        JSON.stringify(profile)
+      );
+    }
+  }, [profile, isLoaded]);
 
   const addTask = (title: string) => {
     if (!title.trim()) return;
@@ -169,17 +203,29 @@ export function TaskFlowProvider({
     );
   };
 
+  const updateProfile = (nextProfile: UserProfile) => {
+    setProfile({
+      name: nextProfile.name.trim() || DEFAULT_PROFILE.name,
+      role: nextProfile.role.trim() || DEFAULT_PROFILE.role,
+      department: nextProfile.department.trim() || DEFAULT_PROFILE.department,
+      employeeId: nextProfile.employeeId.trim() || DEFAULT_PROFILE.employeeId,
+      email: nextProfile.email.trim() || DEFAULT_PROFILE.email,
+    });
+  };
+
   return (
     <TaskFlowContext.Provider
       value={{
         tasks,
         attendance,
+        profile,
         isLoaded,
         addTask,
         changeTaskStatus,
         deleteTask,
         markAttendance,
         removeAttendance,
+        updateProfile,
       }}
     >
       {children}

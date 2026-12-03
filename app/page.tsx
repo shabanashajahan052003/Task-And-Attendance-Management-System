@@ -7,54 +7,66 @@ import {
   type AttendanceStatus,
   type TaskStatus,
 } from "@/components/TaskFlowProvider";
+import TodayDateBadge, { useTodayDate } from "@/components/TodayDateBadge";
 
 const statusConfig: Record<
   TaskStatus,
   {
     badge: string;
     dot: string;
-    activeTab: string;
-    ring: string;
+    tabActive: string;
+    tabInactive: string;
+    rowBg: string;
   }
 > = {
   Pending: {
     badge:
-      "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30",
-    dot: "bg-rose-500",
-    activeTab:
-      "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-sm shadow-rose-500/25",
-    ring: "border-rose-500/30",
+      "bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200",
+    dot: "bg-rose-600 dark:bg-rose-400",
+    tabActive: "bg-rose-600 text-white shadow-xs",
+    tabInactive:
+      "border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20",
+    rowBg:
+      "border-rose-200 bg-rose-50/85 hover:border-rose-300 dark:border-rose-500/25 dark:bg-rose-500/10 dark:hover:border-rose-500/40",
   },
   "In Progress": {
     badge:
-      "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
-    dot: "bg-amber-500",
-    activeTab:
-      "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25",
-    ring: "border-amber-500/30",
+      "bg-amber-100 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200",
+    dot: "bg-amber-500 dark:bg-amber-400",
+    tabActive: "bg-amber-500 text-white shadow-xs",
+    tabInactive:
+      "border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20",
+    rowBg:
+      "border-amber-200 bg-amber-50/85 hover:border-amber-300 dark:border-amber-500/25 dark:bg-amber-500/10 dark:hover:border-amber-500/40",
   },
   Completed: {
     badge:
-      "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30",
-    dot: "bg-emerald-500",
-    activeTab:
-      "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25",
-    ring: "border-emerald-500/30",
+      "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-200",
+    dot: "bg-emerald-600 dark:bg-emerald-400",
+    tabActive: "bg-emerald-600 text-white shadow-xs",
+    tabInactive:
+      "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20",
+    rowBg:
+      "border-emerald-200 bg-emerald-50/85 hover:border-emerald-300 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:hover:border-emerald-500/40",
   },
 };
 
 const attendanceBadgeConfig: Record<AttendanceStatus, string> = {
   Present:
-    "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30",
+    "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   Absent:
-    "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30",
+    "bg-rose-100/80 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
   Leave:
-    "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
+    "bg-amber-100/80 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
 };
 
 export default function DashboardPage() {
-  const { tasks, attendance, isLoaded } = useTaskFlow();
+  const { tasks, attendance, profile, isLoaded } = useTaskFlow();
   const [selectedStatus, setSelectedStatus] = useState<TaskStatus>("Pending");
+  const { iso: todayIso } = useTodayDate();
+  const todayAttendance = todayIso
+    ? attendance.find((record) => record.date === todayIso)
+    : undefined;
 
   const totalTasks = tasks.length;
   const pendingTasks = tasks.filter((t) => t.status === "Pending").length;
@@ -95,12 +107,12 @@ export default function DashboardPage() {
   if (!isLoaded) {
     return (
       <div className="space-y-6">
-        <div className="h-40 animate-pulse rounded-3xl border border-[var(--border)] bg-[var(--surface)]" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="h-32 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
           {Array.from({ length: 5 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-28 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+              className="h-24 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--surface)]"
             />
           ))}
         </div>
@@ -109,101 +121,88 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
-        <div className="brand-gradient pointer-events-none absolute inset-x-0 top-0 h-1.5" />
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-20 blur-3xl"
-          style={{ background: "var(--brand-gradient)" }}
-        />
-
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-semibold text-[var(--brand-text)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
-              Workspace Overview
-            </div>
-
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-4xl">
-              Stay organized and{" "}
-              <span className="brand-gradient-text">on schedule</span>
-            </h1>
-
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-              Monitor task velocity, track active milestones, and review your
-              daily attendance from one unified dashboard.
+    <div className="space-y-6 sm:space-y-8">
+      {/* Page Header */}
+      <section className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs sm:p-6 lg:flex-row lg:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-text)]">
+              Overview
             </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link
-                href="/tasks"
-                className="brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:opacity-95 hover:shadow-lg"
+            <TodayDateBadge />
+            {todayIso && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${
+                  todayAttendance
+                    ? attendanceBadgeConfig[todayAttendance.status]
+                    : "border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--muted)]"
+                }`}
               >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 5v14" />
-                  <path d="M5 12h14" />
-                </svg>
-                Manage Tasks
-              </Link>
+                Today&apos;s Attendance:{" "}
+                {todayAttendance ? todayAttendance.status : "Not marked"}
+              </span>
+            )}
+          </div>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+            Welcome, {profile.name}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {profile.role} &middot; {profile.department} &mdash; Track daily
+            tasks and monitor attendance.
+          </p>
 
-              <Link
-                href="/attendance"
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)]"
-              >
-                Mark Attendance
-              </Link>
-            </div>
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <Link
+              href="/tasks"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-hover)] sm:w-auto"
+            >
+              Manage Tasks
+            </Link>
+
+            <Link
+              href="/attendance"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] sm:w-auto"
+            >
+              Mark Attendance
+            </Link>
+          </div>
+        </div>
+
+        {/* Completion Progress Card */}
+        <div className="w-full shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4 sm:p-5 lg:w-72">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-[var(--muted)]">
+              Task completion
+            </span>
+            <span className="font-semibold text-[var(--foreground)]">
+              {completedTasks} of {totalTasks}
+            </span>
           </div>
 
-          {/* Completion Progress Highlight Card */}
-          <div className="w-full shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 lg:w-72">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-                Completion Rate
-              </span>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                {completedTasks}/{totalTasks} done
-              </span>
-            </div>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-[var(--foreground)]">
+            {taskCompletion}%
+          </p>
 
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-4xl font-bold tracking-tight text-[var(--foreground)]">
-                {taskCompletion}%
-              </span>
-              <span className="text-xs text-[var(--muted)]">of all tasks</span>
-            </div>
-
-            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-              <div
-                className="brand-gradient h-full rounded-full transition-all duration-500"
-                style={{ width: `${taskCompletion}%` }}
-              />
-            </div>
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+            <div
+              className="h-full rounded-full bg-[var(--brand)] transition-all duration-300"
+              style={{ width: `${taskCompletion}%` }}
+            />
           </div>
         </div>
       </section>
 
-      {/* KPI Statistics Grid */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      {/* KPI Statistics */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
         <StatCard
           title="Total Tasks"
           value={totalTasks}
-          subtitle="All tracked items"
-          iconBg="bg-[var(--brand-soft)] text-[var(--brand-text)]"
-          barClass="brand-gradient"
+          subtitle="All items"
+          className="col-span-2 border-blue-200/80 bg-blue-50/70 sm:col-span-1 dark:border-blue-500/25 dark:bg-blue-500/10"
+          valueColor="text-blue-700 dark:text-blue-300"
           icon={
             <svg
-              className="h-5 w-5"
+              className="h-4 w-4 text-blue-600 dark:text-blue-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -225,91 +224,45 @@ export default function DashboardPage() {
         <StatCard
           title="Pending"
           value={pendingTasks}
-          subtitle="Waiting to start"
+          subtitle="To do"
+          className="border-rose-200/80 bg-rose-50/70 dark:border-rose-500/25 dark:bg-rose-500/10"
           valueColor="text-rose-600 dark:text-rose-400"
-          iconBg="bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
-          barClass="bg-gradient-to-r from-rose-500 to-pink-500"
           icon={
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-600 dark:bg-rose-400" />
           }
         />
 
         <StatCard
           title="In Progress"
           value={inProgressTasks}
-          subtitle="Currently active"
+          subtitle="Active"
+          className="border-amber-200/80 bg-amber-50/70 dark:border-amber-500/25 dark:bg-amber-500/10"
           valueColor="text-amber-600 dark:text-amber-400"
-          iconBg="bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"
-          barClass="bg-gradient-to-r from-amber-500 to-orange-500"
           icon={
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 2v4" />
-              <path d="m16.2 7.8 2.9-2.9" />
-              <path d="M18 12h4" />
-              <path d="m16.2 16.2 2.9 2.9" />
-              <path d="M12 18v4" />
-              <path d="m4.9 19.1 2.9-2.9" />
-              <path d="M2 12h4" />
-              <path d="m4.9 4.9 2.9 2.9" />
-            </svg>
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500 dark:bg-amber-400" />
           }
         />
 
         <StatCard
           title="Completed"
           value={completedTasks}
-          subtitle="Finished tasks"
+          subtitle="Finished"
+          className="border-emerald-200/80 bg-emerald-50/70 dark:border-emerald-500/25 dark:bg-emerald-500/10"
           valueColor="text-emerald-600 dark:text-emerald-400"
-          iconBg="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
-          barClass="bg-gradient-to-r from-emerald-500 to-teal-500"
           icon={
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
           }
         />
 
         <StatCard
           title="Present Days"
           value={presentDays}
-          subtitle={`${attendanceRate}% attendance`}
-          valueColor="text-violet-600 dark:text-violet-400"
-          iconBg="bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"
-          barClass="bg-gradient-to-r from-violet-500 to-fuchsia-500"
+          subtitle={`${attendanceRate}% rate`}
+          className="border-emerald-200/80 bg-emerald-50/70 dark:border-emerald-500/25 dark:bg-emerald-500/10"
+          valueColor="text-emerald-600 dark:text-emerald-400"
           icon={
             <svg
-              className="h-5 w-5"
+              className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -322,48 +275,35 @@ export default function DashboardPage() {
               <path d="M16 2v4" />
               <path d="M8 2v4" />
               <path d="M3 10h18" />
-              <path d="m9 16 2 2 4-4" />
             </svg>
           }
         />
       </section>
 
-      {/* Main Content Split: Task Overview + Insights Sidebar */}
+      {/* Main Content Split */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Task Overview Board */}
-        <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm lg:col-span-2">
-          <div className="flex flex-col justify-between gap-3 border-b border-[var(--border)] px-6 py-5 sm:flex-row sm:items-center">
+        {/* Task Overview */}
+        <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs lg:col-span-2">
+          <div className="flex flex-col justify-between gap-2 border-b border-[var(--border)] px-5 py-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
             <div>
-              <h2 className="text-lg font-bold text-[var(--foreground)]">
+              <h2 className="text-base font-semibold text-[var(--foreground)]">
                 Task Overview
               </h2>
               <p className="mt-0.5 text-sm text-[var(--muted)]">
-                Browse your tasks grouped by workflow status.
+                Review tasks by status.
               </p>
             </div>
 
             <Link
               href="/tasks"
-              className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-[var(--brand-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--brand-text)] transition-opacity hover:opacity-85"
+              className="w-fit text-sm font-medium text-[var(--brand-text)] hover:underline"
             >
-              Open Task Board
-              <svg
-                className="h-3.5 w-3.5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              View all tasks
             </Link>
           </div>
 
           {/* Status Tabs */}
-          <div className="border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 px-6 py-4">
+          <div className="border-b border-[var(--border)] bg-[var(--surface-elevated)] px-5 py-3.5 sm:px-6">
             <div className="flex flex-wrap gap-2">
               <StatusTab
                 label="Pending"
@@ -387,103 +327,92 @@ export default function DashboardPage() {
           </div>
 
           {/* Task List */}
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             {filteredTasks.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)] px-6 py-12 text-center">
-                <p className="text-sm font-semibold text-[var(--foreground)]">
+              <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)] px-6 py-12 text-center">
+                <p className="text-sm font-medium text-[var(--foreground)]">
                   No {selectedStatus.toLowerCase()} tasks
                 </p>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  Tasks marked as {selectedStatus.toLowerCase()} will show up
-                  here automatically.
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Tasks with this status will appear here.
                 </p>
-                <Link
-                  href="/tasks"
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-soft)] px-4 py-2 text-xs font-semibold text-[var(--brand-text)] hover:opacity-85"
-                >
-                  Create a task
-                </Link>
               </div>
             ) : (
-              <div className="space-y-3">
-                {filteredTasks.map((task, index) => (
-                  <div
-                    key={`${task.id ?? "task"}-${task.title}-${index}`}
-                    className="group flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)]/50 px-4 py-3.5 transition-all hover:border-[var(--border-strong)] hover:bg-[var(--surface)] hover:shadow-xs sm:flex-row sm:items-center"
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <span
-                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                          statusConfig[task.status].dot
-                        }`}
-                      />
-                      <span
-                        className={`text-sm font-semibold ${
-                          task.status === "Completed"
-                            ? "text-[var(--muted)] line-through"
-                            : "text-[var(--foreground)]"
-                        }`}
-                      >
-                        {task.title}
-                      </span>
-                    </div>
+              <div className="space-y-2.5">
+                {filteredTasks.map((task, index) => {
+                  const style = statusConfig[task.status];
+                  return (
+                    <div
+                      key={`${task.id ?? "task"}-${task.title}-${index}`}
+                      className={`flex flex-col justify-between gap-2.5 rounded-xl border px-4 py-3.5 transition-colors sm:flex-row sm:items-center ${style.rowBg}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`}
+                        />
+                        <span
+                          className={`text-sm font-medium ${
+                            task.status === "Completed"
+                              ? "text-[var(--muted)] line-through"
+                              : "text-[var(--foreground)]"
+                          }`}
+                        >
+                          {task.title}
+                        </span>
+                      </div>
 
-                    <StatusBadge status={task.status} />
-                  </div>
-                ))}
+                      <StatusBadge status={task.status} />
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
 
-          <div className="border-t border-[var(--border)] bg-[var(--surface-elevated)]/70 px-6 py-3">
-            <p className="text-xs font-medium text-[var(--muted)]">
+          <div className="border-t border-[var(--border)] bg-[var(--surface-elevated)] px-5 py-3 sm:px-6">
+            <p className="text-xs text-[var(--muted)]">
               Showing {filteredTasks.length} {selectedStatus.toLowerCase()}{" "}
-              task(s) out of {totalTasks} total
+              task(s)
             </p>
           </div>
         </div>
 
-        {/* Right Column: Insights & Attendance Snapshot */}
+        {/* Right Sidebar */}
         <div className="space-y-6">
-          {/* Task Breakdown Card */}
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
-            <h2 className="text-base font-bold text-[var(--foreground)]">
+          {/* Task Breakdown */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs sm:p-6">
+            <h2 className="text-base font-semibold text-[var(--foreground)]">
               Task Distribution
             </h2>
             <p className="mt-0.5 text-xs text-[var(--muted)]">
-              Visual split across your workflow stages
+              Breakdown across workflow stages
             </p>
 
-            <div className="mt-5 flex h-3 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-              {totalTasks > 0 ? (
+            <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+              {totalTasks > 0 && (
                 <>
                   <div
-                    className="h-full bg-emerald-500 transition-all duration-500"
+                    className="h-full bg-emerald-600 dark:bg-emerald-500"
                     style={{ width: `${completedPct}%` }}
-                    title={`Completed: ${completedPct}%`}
                   />
                   <div
-                    className="h-full bg-amber-500 transition-all duration-500"
+                    className="h-full bg-amber-500"
                     style={{ width: `${inProgressPct}%` }}
-                    title={`In Progress: ${inProgressPct}%`}
                   />
                   <div
-                    className="h-full bg-rose-500 transition-all duration-500"
+                    className="h-full bg-rose-600 dark:bg-rose-500"
                     style={{ width: `${pendingPct}%` }}
-                    title={`Pending: ${pendingPct}%`}
                   />
                 </>
-              ) : (
-                <div className="h-full w-full bg-[var(--surface-muted)]" />
               )}
             </div>
 
-            <div className="mt-5 space-y-2.5 text-xs">
+            <div className="mt-4 space-y-2.5 text-xs">
               <DistributionRow
                 label="Completed"
                 count={completedTasks}
                 percent={completedPct}
-                dotClass="bg-emerald-500"
+                dotClass="bg-emerald-600 dark:bg-emerald-500"
               />
               <DistributionRow
                 label="In Progress"
@@ -495,52 +424,47 @@ export default function DashboardPage() {
                 label="Pending"
                 count={pendingTasks}
                 percent={pendingPct}
-                dotClass="bg-rose-500"
+                dotClass="bg-rose-600 dark:bg-rose-500"
               />
             </div>
           </div>
 
-          {/* Attendance Snapshot Card */}
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
+          {/* Attendance Snapshot */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-[var(--foreground)]">
-                  Attendance Snapshot
-                </h2>
-                <p className="mt-0.5 text-xs text-[var(--muted)]">
-                  Recent daily check-ins
-                </p>
-              </div>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">
+                Attendance
+              </h2>
               <Link
                 href="/attendance"
-                className="text-xs font-semibold text-[var(--brand-text)] hover:underline"
+                className="text-xs font-medium text-[var(--brand-text)] hover:underline"
               >
-                View all
+                Manage
               </Link>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-2xl bg-emerald-50/80 p-3 text-center dark:bg-emerald-500/10">
-                <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-2.5 dark:border-emerald-500/25 dark:bg-emerald-500/10">
+                <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                   Present
                 </p>
-                <p className="mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-300">
+                <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
                   {presentDays}
                 </p>
               </div>
-              <div className="rounded-2xl bg-rose-50/80 p-3 text-center dark:bg-rose-500/10">
-                <p className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+              <div className="rounded-xl border border-rose-200/80 bg-rose-50/70 p-2.5 dark:border-rose-500/25 dark:bg-rose-500/10">
+                <p className="text-[11px] font-medium text-rose-700 dark:text-rose-300">
                   Absent
                 </p>
-                <p className="mt-1 text-lg font-bold text-rose-700 dark:text-rose-300">
+                <p className="mt-1 text-lg font-bold text-rose-600 dark:text-rose-400">
                   {absentDays}
                 </p>
               </div>
-              <div className="rounded-2xl bg-amber-50/80 p-3 text-center dark:bg-amber-500/10">
-                <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-2.5 dark:border-amber-500/25 dark:bg-amber-500/10">
+                <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
                   Leave
                 </p>
-                <p className="mt-1 text-lg font-bold text-amber-700 dark:text-amber-300">
+                <p className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">
                   {leaveDays}
                 </p>
               </div>
@@ -548,20 +472,20 @@ export default function DashboardPage() {
 
             <div className="mt-4 space-y-2">
               {recentAttendance.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-5 text-center text-xs text-[var(--muted)]">
-                  No attendance marked yet.
+                <p className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-5 text-center text-xs text-[var(--muted)]">
+                  No attendance records yet.
                 </p>
               ) : (
                 recentAttendance.map((record, index) => (
                   <div
                     key={`${record.id ?? "rec"}-${record.date}-${record.status}-${index}`}
-                    className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)]/60 px-3.5 py-2.5 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-[var(--border)] px-3.5 py-2.5 text-xs"
                   >
-                    <span className="font-semibold text-[var(--foreground)]">
+                    <span className="font-medium text-[var(--foreground)]">
                       {record.date}
                     </span>
                     <span
-                      className={`rounded-lg px-2.5 py-1 font-semibold ${
+                      className={`rounded-md px-2 py-0.5 font-medium ${
                         attendanceBadgeConfig[record.status]
                       }`}
                     >
@@ -583,39 +507,29 @@ function StatCard({
   value,
   subtitle,
   icon,
-  iconBg,
-  barClass,
+  className = "border-[var(--border)] bg-[var(--surface)]",
   valueColor = "text-[var(--foreground)]",
 }: {
   title: string;
   value: number;
   subtitle: string;
   icon: ReactNode;
-  iconBg: string;
-  barClass: string;
+  className?: string;
   valueColor?: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
-      <div className={`absolute inset-x-0 top-0 h-1 ${barClass}`} />
-
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-            {title}
-          </p>
-          <p className={`mt-2 text-3xl font-bold tracking-tight ${valueColor}`}>
-            {value}
-          </p>
-          <p className="mt-1 text-xs text-[var(--muted)]">{subtitle}</p>
-        </div>
-
-        <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}
-        >
+    <div className={`rounded-xl border p-4 shadow-xs sm:p-5 ${className}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-[var(--muted)]">{title}</p>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center">
           {icon}
         </span>
       </div>
+
+      <p className={`mt-2 text-2xl font-bold tracking-tight ${valueColor}`}>
+        {value}
+      </p>
+      <p className="mt-0.5 text-xs text-[var(--muted)]">{subtitle}</p>
     </div>
   );
 }
@@ -637,23 +551,19 @@ function StatusTab({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
-        selected
-          ? config.activeTab
-          : "border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+      className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+        selected ? config.tabActive : config.tabInactive
       }`}
     >
       {!selected && (
         <span className={`h-2 w-2 rounded-full ${config.dot}`} />
       )}
-
       <span>{label}</span>
-
       <span
-        className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
+        className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
           selected
-            ? "bg-white/20 text-white"
-            : "bg-[var(--surface-muted)] text-[var(--foreground)]"
+            ? "bg-white/25 text-white"
+            : "bg-white/70 text-[var(--foreground)] dark:bg-black/25"
         }`}
       >
         {count}
@@ -666,7 +576,7 @@ function StatusBadge({ status }: { status: TaskStatus }) {
   const config = statusConfig[status];
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${config.badge}`}
+      className={`inline-flex w-fit items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${config.badge}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />
       {status}
@@ -688,7 +598,7 @@ function DistributionRow({
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
-        <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
+        <span className={`h-2 w-2 rounded-full ${dotClass}`} />
         <span className="font-medium text-[var(--foreground)]">{label}</span>
       </div>
       <div className="flex items-center gap-2 text-[var(--muted)]">

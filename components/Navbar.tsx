@@ -2,87 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTaskFlow } from "@/components/TaskFlowProvider";
 import ThemeToggle from "@/components/ThemeToggle";
+import TodayDateBadge, { getInitials } from "@/components/TodayDateBadge";
 
 const NAV_ITEMS = [
-  {
-    href: "/",
-    label: "Dashboard",
-    icon: (
-      <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <rect width="7" height="9" x="3" y="3" rx="1.5" />
-        <rect width="7" height="5" x="14" y="3" rx="1.5" />
-        <rect width="7" height="9" x="14" y="12" rx="1.5" />
-        <rect width="7" height="5" x="3" y="16" rx="1.5" />
-      </svg>
-    ),
-  },
-  {
-    href: "/tasks",
-    label: "Tasks",
-    icon: (
-      <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M9 11l3 3L22 4" />
-        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-      </svg>
-    ),
-  },
-  {
-    href: "/attendance",
-    label: "Attendance",
-    icon: (
-      <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <rect width="18" height="18" x="3" y="4" rx="2" />
-        <path d="M16 2v4" />
-        <path d="M8 2v4" />
-        <path d="M3 10h18" />
-        <path d="m9 16 2 2 4-4" />
-      </svg>
-    ),
-  },
+  { href: "/", label: "Dashboard" },
+  { href: "/tasks", label: "Tasks" },
+  { href: "/attendance", label: "Attendance" },
+  { href: "/profile", label: "Profile" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { profile, isLoaded } = useTaskFlow();
+  const initials = getInitials(profile.name);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-xl transition-colors">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
+      <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+        {/* Brand */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-3 focus-visible:outline-none"
+          className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none"
         >
-          <span className="brand-gradient flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md shadow-indigo-500/20 transition-transform group-hover:scale-105">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
             <svg
-              className="h-5 w-5"
+              className="h-4 w-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -91,26 +37,19 @@ export default function Navbar() {
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="m2 17 10 5 10-5" />
-              <path d="m2 12 10 5 10-5" />
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
             </svg>
           </span>
-
-          <div className="flex flex-col">
-            <span className="text-lg font-bold tracking-tight text-[var(--foreground)]">
-              Task<span className="brand-gradient-text">Flow</span>
-            </span>
-            <span className="hidden text-[11px] font-medium text-[var(--muted)] sm:block">
-              Productivity Workspace
-            </span>
-          </div>
+          <span className="text-lg font-bold tracking-tight text-[var(--foreground)]">
+            TaskFlow
+          </span>
         </Link>
 
-        {/* Primary Navigation Links */}
+        {/* Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="order-3 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-1 sm:order-2 sm:w-auto"
+          className="order-3 flex w-full items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1 sm:order-2 sm:w-auto"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -122,30 +61,38 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all sm:flex-initial ${
+                className={`flex-1 rounded-lg px-2 py-1.5 text-center text-xs font-medium transition-colors sm:flex-initial sm:px-4 sm:text-sm ${
                   isActive
-                    ? "bg-[var(--surface)] text-[var(--brand-text)] shadow-xs ring-1 ring-[var(--border)]"
-                    : "text-[var(--muted)] hover:bg-[var(--surface)]/60 hover:text-[var(--foreground)]"
+                    ? "bg-[var(--surface)] text-[var(--brand-text)] shadow-xs"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
                 }`}
               >
-                <span
-                  className={
-                    isActive
-                      ? "text-[var(--brand)]"
-                      : "text-[var(--muted)]"
-                  }
-                >
-                  {item.icon}
-                </span>
-                <span>{item.label}</span>
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        {/* Theme & Accent Controls */}
-        <div className="order-2 sm:order-3">
+        {/* Right Controls: Today Date + Theme + Profile */}
+        <div className="order-2 flex items-center gap-2 sm:order-3">
+          <div className="hidden lg:block">
+            <TodayDateBadge compact />
+          </div>
+
           <ThemeToggle />
+
+          <Link
+            href="/profile"
+            aria-label="Open profile"
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)]"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--brand)] text-[11px] font-bold text-white">
+              {isLoaded ? initials : "TF"}
+            </span>
+            <span className="hidden max-w-28 truncate md:inline">
+              {isLoaded ? profile.name : "Profile"}
+            </span>
+          </Link>
         </div>
       </div>
     </header>
