@@ -33,11 +33,11 @@ export type UserProfile = {
 };
 
 const DEFAULT_PROFILE: UserProfile = {
-  name: "Alex Morgan",
-  role: "Operations Lead",
+  name: "SHABANA S",
+  role: "Software Engineer",
   department: "Product & Delivery",
   employeeId: "TF-1024",
-  email: "alex.morgan@taskflow.app",
+  email: "shabana@taskflow.app",
 };
 
 type TaskFlowContextType = {
