@@ -340,13 +340,7 @@ export default function TasksPage() {
                         className={`mt-1.5 h-2 w-2 shrink-0 rounded-full sm:mt-0 ${style.dot}`}
                       />
                       <div>
-                        <h3
-                          className={`text-sm font-medium sm:text-base ${
-                            task.status === "Completed"
-                              ? "text-[var(--muted)] line-through"
-                              : "text-[var(--foreground)]"
-                          }`}
-                        >
+                        <h3 className="text-sm font-medium text-[var(--foreground)] sm:text-base">
                           {task.title}
                         </h3>
                         <span

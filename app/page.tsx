@@ -350,13 +350,7 @@ export default function DashboardPage() {
                         <span
                           className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`}
                         />
-                        <span
-                          className={`text-sm font-medium ${
-                            task.status === "Completed"
-                              ? "text-[var(--muted)] line-through"
-                              : "text-[var(--foreground)]"
-                          }`}
-                        >
+                        <span className="text-sm font-medium text-[var(--foreground)]">
                           {task.title}
                         </span>
                       </div>
